@@ -15,10 +15,13 @@ import { execFileSync } from 'node:child_process';
 import { readFile, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { isolateOwl } from './owl-isolate.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'assets-source', 'originals', 'products');
 const OUT = path.join(ROOT, 'assets-source', 'retouched');
+/** Transparent product cut-outs, used by scripts/scenes.mjs for styled campaign images */
+const CUTS = path.join(ROOT, 'assets-source', 'cutouts');
 
 /**
  * mode 'keep'   – keep original framing (a hand reaches in from the edge)
@@ -47,7 +50,8 @@ const JOBS = [
     },
   },
   { name: 'bunny-blossom-pot', mode: 'keep' },
-  { name: 'owl-keychain', mode: 'keep' },
+  // held in a palm: isolated by colour instead of the generic remover (see owl-isolate.mjs)
+  { name: 'owl-keychain', mode: 'center', canvas: [1200, 1500], fill: 0.66, isolate: isolateOwl },
   { name: 'butterfly-keychain', mode: 'center', canvas: [1200, 1500], fill: 0.62 },
   { name: 'golden-heart-pot-table', mode: 'center', canvas: [1200, 1500], fill: 0.72 },
   {
@@ -255,18 +259,24 @@ async function coverPhotos(orig, cut, meta, job) {
 }
 
 await mkdir(OUT, { recursive: true });
+await mkdir(CUTS, { recursive: true });
 
 const only = process.argv.slice(2);
 for (const job of JOBS.filter((j) => !only.length || only.includes(j.name))) {
   const file = path.join(SRC, `${job.name}.jpeg`);
   const orig = await readFile(file);
   const meta = await sharp(orig).metadata();
-  const tmp = path.join(os.tmpdir(), `soulmade-cut-${job.name}.png`);
-  execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'cutout.mjs'), file, tmp], { stdio: 'ignore' });
-  let cut = await cleanAlpha(await readFile(tmp));
+  let cut;
+  if (job.isolate) cut = await job.isolate(orig);
+  else {
+    const tmp = path.join(os.tmpdir(), `soulmade-cut-${job.name}.png`);
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'cutout.mjs'), file, tmp], { stdio: 'ignore' });
+    cut = await cleanAlpha(await readFile(tmp));
+  }
   if (job.shapes) cut = await applyShapes(orig, cut, meta, job.shapes);
 
   if (job.photos) cut = await coverPhotos(orig, cut, meta, job);
+  await sharp(cut).png({ compressionLevel: 9 }).toFile(path.join(CUTS, `${job.name}.png`));
 
   let W = meta.width, H = meta.height, left = 0, top = 0;
   if (job.mode === 'center') {

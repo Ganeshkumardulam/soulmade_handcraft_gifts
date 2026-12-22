@@ -6,6 +6,7 @@ import Marquee from './components/Marquee';
 import Categories from './components/Categories';
 import Creations from './components/Creations';
 import ProductModal from './components/ProductModal';
+import Making from './components/Making';
 import Story from './components/Story';
 import CustomOrder from './components/CustomOrder';
 import Gallery from './components/Gallery';
@@ -53,6 +54,7 @@ export default function App() {
           onOpen={openProduct}
           onCustomize={customizeProduct}
         />
+        <Making />
         <Story />
         <CustomOrder prefill={prefill} />
         <Gallery onOpen={openProduct} />

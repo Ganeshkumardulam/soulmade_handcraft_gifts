@@ -49,7 +49,7 @@ export default function Creations({ filter, onFilterChange, onOpen, onCustomize 
             >
               <div className="empty-art">
                 {activeCat?.illustration ? (
-                  <IllustrationImg slug={activeCat.illustration} alt={`${activeCat.name} gift ideas`} label="Illustration · photos coming soon" />
+                  <IllustrationImg slug={activeCat.illustration} alt={`${activeCat.name} gift ideas`} />
                 ) : (
                   <PlaceholderArt kind={activeCat?.placeholder ?? 'resin'} label="Being photographed" />
                 )}

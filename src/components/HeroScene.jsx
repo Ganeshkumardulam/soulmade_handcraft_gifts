@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Float, Lightformer } from '@react-three/drei';
 
 /**
@@ -126,6 +126,13 @@ function Flower({ position, scale = 1 }) {
   );
 }
 
+/** Places children at a fraction of the visible area (fx, fy in -1…1), so nothing is clipped on any screen shape. */
+function Spot({ fx, fy, z = 0, children }) {
+  const { viewport } = useThree();
+  const v = viewport.getCurrentViewport(undefined, [0, 0, z]);
+  return <group position={[(fx * v.width) / 2, (fy * v.height) / 2, z]}>{children}</group>;
+}
+
 function Rig() {
   useFrame((state) => {
     const cam = state.camera;
@@ -175,18 +182,21 @@ export default function HeroScene({ mobile = false }) {
 
         {mobile ? (
           <>
-            <Heart position={[-1.9, 2.6, 0]} color="#E7A9AB" scale={0.45} lite />
-            <GoldRing position={[2, -2.9, 0]} scale={0.5} />
-            <Gem position={[2.1, 2.8, -1]} color="#B7C4A8" scale={0.45} lite />
+            {/* phones: small pieces tucked along the edges, clear of the headline */}
+            <Spot fx={0.84} fy={0.9}><Heart position={[0, 0, 0]} color="#E7A9AB" scale={0.24} lite /></Spot>
+            <Spot fx={-0.88} fy={0.36}><Gem position={[0, 0, 0]} color="#B7C4A8" scale={0.22} lite /></Spot>
+            <Spot fx={0.88} fy={-0.1}><GoldRing position={[0, 0, 0]} scale={0.26} /></Spot>
+            <Spot fx={-0.84} fy={-0.5}><Flower position={[0, 0, 0]} scale={0.27} /></Spot>
+            <Spot fx={0.7} fy={-0.86}><Heart position={[0, 0, 0]} color="#D9A15F" scale={0.26} lite speed={0.7} /></Spot>
           </>
         ) : (
           <>
-            <Heart position={[-5.2, 2.2, 0]} color="#E7A9AB" scale={0.62} lite={lite} />
-            <Heart position={[5.6, -2.4, -1]} color="#D9A15F" scale={0.5} lite={lite} speed={0.7} />
-            <Gem position={[-4.4, -2.6, -0.5]} color="#B7C4A8" scale={0.6} lite={lite} />
-            <Gem position={[1.2, 3.3, -2]} color="#EBCBC8" scale={0.42} lite={lite} />
-            <GoldRing position={[-0.6, -3.4, -1]} scale={0.55} />
-            <Flower position={[6.1, 2.6, -1.5]} scale={0.62} />
+            <Spot fx={-0.95} fy={0.3}><Heart position={[0, 0, 0]} color="#E7A9AB" scale={0.48} lite={lite} /></Spot>
+            <Spot fx={0.88} fy={-0.74}><Heart position={[0, 0, 0]} color="#D9A15F" scale={0.56} lite={lite} speed={0.7} /></Spot>
+            <Spot fx={-0.74} fy={-0.76}><Gem position={[0, 0, 0]} color="#B7C4A8" scale={0.6} lite={lite} /></Spot>
+            <Spot fx={0.1} fy={0.72} z={-1}><Gem position={[0, 0, 0]} color="#EBCBC8" scale={0.46} lite={lite} /></Spot>
+            <Spot fx={0.04} fy={-0.76}><GoldRing position={[0, 0, 0]} scale={0.6} /></Spot>
+            <Spot fx={0.9} fy={0.6}><Flower position={[0, 0, 0]} scale={0.62} /></Spot>
           </>
         )}
         <Rig />

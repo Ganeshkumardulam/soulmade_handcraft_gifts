@@ -3,6 +3,9 @@
  * Images live in public/images/products/ as <slug>-sm.webp / <slug>-lg.webp
  * (generated from assets-source/originals/products by `npm run images`).
  *
+ * Slugs starting with scene- are styled set photographs built around the real
+ * product cut-outs by `npm run scenes` (the products themselves are unaltered).
+ *
  * To add a product: drop the original photo into assets-source/originals/products,
  * run `npm run images`, then add an entry below. No prices are shown on purpose.
  */
@@ -30,7 +33,7 @@ export const CATEGORIES = [
     description:
       'Soft, velvety lilies, roses, tulips and potted bouquets, each petal shaped and twisted by hand.',
     items: ['Roses', 'Tulips & lilies', 'Bouquets', 'Flower pots', 'Custom flower gifts'],
-    cover: 'bunny-blossom-pot',
+    cover: 'scene-floral-collection',
   },
   {
     id: 'mould-art',
@@ -60,7 +63,7 @@ export const PRODUCTS = [
     id: 'golden-heart-flower-pot',
     name: 'Golden Heart Flower Pot',
     category: 'pipe-cleaner-flowers',
-    images: ['golden-heart-pot-table'],
+    images: ['scene-golden-pot', 'golden-heart-pot-table'],
     alt: 'Handmade pot of yellow and maroon pipe cleaner flowers in a ribbed beige pot with a maroon heart and pearl',
     short: 'Sunny yellow and deep maroon blooms in a hand-ribbed pot with a pearl-set heart.',
     description:
@@ -154,7 +157,7 @@ export const PRODUCTS = [
     id: 'butterfly-keychain',
     name: 'Butterfly Keychain',
     category: 'handmade-crafts',
-    images: ['butterfly-keychain'],
+    images: ['scene-butterfly', 'butterfly-keychain', 'scene-keychain-gift'],
     alt: 'Pink and royal blue pipe cleaner butterfly keychain with a pearl at its centre',
     short: 'A fluffy pink and royal-blue butterfly with a pearl heart, on a keyring.',
     description:
@@ -167,7 +170,7 @@ export const PRODUCTS = [
     id: 'little-owl-keychain',
     name: 'Little Owl Keychain',
     category: 'handmade-crafts',
-    images: ['owl-keychain'],
+    images: ['scene-owl', 'owl-keychain'],
     alt: 'Small sky blue and pink pipe cleaner owl keychain with black eyes and yellow feet',
     short: 'A palm-sized sky-blue and pink owl with big eyes and tiny yellow feet.',
     description:
@@ -178,15 +181,15 @@ export const PRODUCTS = [
   },
 ];
 
-/** Photos used in the gallery and story collage (all real product photos). */
+/** Photos used in the gallery and story collage (real products; scene-* are styled sets). */
 export const GALLERY = [
-  { slug: 'golden-heart-pot-table', product: 'golden-heart-flower-pot' },
+  { slug: 'scene-golden-pot', product: 'golden-heart-flower-pot' },
   { slug: 'name-photo-stand', product: 'personalised-name-photo-stand' },
   { slug: 'owl-keychain', product: 'little-owl-keychain' },
   { slug: 'blue-lily-stem', product: 'royal-blue-lily-stem' },
   { slug: 'bunny-blossom-pot', product: 'hello-bunny-blossom-pot' },
   { slug: 'family-photo-frame', product: 'family-triple-photo-frame' },
-  { slug: 'butterfly-keychain', product: 'butterfly-keychain' },
+  { slug: 'scene-keychain-gift', product: 'butterfly-keychain' },
   { slug: 'yellow-lily-stem', product: 'sunshine-lily-stem' },
 ];
 

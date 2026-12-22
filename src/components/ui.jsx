@@ -20,6 +20,24 @@ export function useMediaQuery(query) {
 export const usePrefersReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)');
 export const useCanHover = () => useMediaQuery('(hover: hover) and (pointer: fine)');
 
+let webglSupport;
+/** True when the browser can create a WebGL context (checked once per page). */
+export function useWebGL() {
+  const [ok, setOk] = useState(() => webglSupport ?? false);
+  useEffect(() => {
+    if (webglSupport === undefined) {
+      try {
+        const c = document.createElement('canvas');
+        webglSupport = !!(c.getContext('webgl2') || c.getContext('webgl'));
+      } catch {
+        webglSupport = false;
+      }
+    }
+    setOk(webglSupport);
+  }, []);
+  return ok;
+}
+
 /* ── responsive product photo with soft fade-in ────── */
 
 export function ProductImg({ slug, alt, sizes = '(max-width: 768px) 90vw, 40vw', priority = false, className = '' }) {
@@ -42,9 +60,9 @@ export function ProductImg({ slug, alt, sizes = '(max-width: 768px) 90vw, 40vw',
   );
 }
 
-/* ── brand illustration (clearly labelled, never presented as a product photo) ── */
+/* ── brand illustration (alt text marks it as an illustration, not a product photo) ── */
 
-export function IllustrationImg({ slug, alt, sizes = '(max-width: 768px) 90vw, 40vw', label = 'Illustration' }) {
+export function IllustrationImg({ slug, alt, sizes = '(max-width: 768px) 90vw, 40vw' }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <div className="illustration">
@@ -61,9 +79,6 @@ export function IllustrationImg({ slug, alt, sizes = '(max-width: 768px) 90vw, 4
           if (el?.complete && el.naturalWidth && !loaded) setLoaded(true);
         }}
       />
-      <span className="ph-label">
-        <SparkleIcon size={10} /> {label}
-      </span>
     </div>
   );
 }

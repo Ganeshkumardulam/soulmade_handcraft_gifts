@@ -60,6 +60,7 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* paper grain */
@@ -2227,4 +2228,484 @@ em.accent,
   .display-1 {
     font-size: 2.6rem;
   }
+}
+
+/* ── The Making (scroll-driven 3D process) ─────────────────────────────
+   Mobile first: on phones the whole story fits one sticky screen —
+   heading, 3D stage, step chips and a single live caption. */
+.making {
+  position: relative;
+  background:
+    radial-gradient(60% 40% at 50% 55%, rgba(235, 203, 200, 0.45), transparent 70%),
+    linear-gradient(180deg, var(--ivory), var(--cream) 55%, var(--ivory));
+}
+.making.is-scrolly {
+  height: 380vh;
+  height: 380svh;
+}
+.making-sticky {
+  position: relative;
+}
+.is-scrolly .making-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.is-static .making-sticky {
+  padding: clamp(80px, 11vw, 140px) 0;
+}
+.making-layout {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding-top: calc(var(--nav-h) - 6px);
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+.is-static .making-layout {
+  padding-top: 0;
+  grid-template-rows: auto minmax(340px, 60vh) auto;
+}
+.making-head {
+  text-align: center;
+}
+.making-head .eyebrow {
+  margin-bottom: 8px;
+}
+.making-head .display-2 {
+  font-size: clamp(2rem, 8.4vw, 2.6rem);
+  margin: 0;
+}
+.making-intro {
+  margin: 6px auto 0;
+  max-width: 34ch;
+  color: var(--brown-soft);
+  font-size: 0.92rem;
+}
+.making-stage {
+  position: relative;
+  min-height: 0;
+  border-radius: var(--radius);
+}
+.making-canvas,
+.making-loading,
+.making-fallback {
+  position: absolute;
+  inset: 0;
+}
+.making-canvas {
+  touch-action: pan-y; /* never trap a thumb scroll */
+}
+.making-loading {
+  margin: auto;
+  width: 46%;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(235, 203, 200, 0.8), transparent 65%);
+  animation: making-pulse 1.6s ease-in-out infinite;
+}
+@keyframes making-pulse {
+  50% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+}
+.making-fallback {
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+.making-fallback img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.making-note {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brown-soft);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.making-steps {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.making-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 520px;
+}
+.making-step {
+  width: 100%;
+  min-height: 44px; /* comfortable tap target */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--brown-soft);
+  font: inherit;
+  cursor: pointer;
+  border-radius: 14px;
+  transition: color 0.3s var(--ease), background 0.3s var(--ease);
+}
+.making-num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(73, 55, 47, 0.2);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  transition: all 0.35s var(--ease);
+}
+.making-step-body strong {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.making-step-text {
+  display: none;
+}
+.making-step.is-done .making-num {
+  background: var(--blush);
+  border-color: var(--blush);
+}
+.making-step.is-active {
+  color: var(--brown);
+}
+.making-step.is-active .making-num {
+  background: var(--rose-deep);
+  border-color: var(--rose-deep);
+  color: #fff;
+  transform: scale(1.12);
+  box-shadow: 0 8px 18px -8px rgba(168, 105, 108, 0.8);
+}
+.making-step:focus-visible {
+  outline: 2px solid var(--rose-deep);
+  outline-offset: 2px;
+}
+.making-caption {
+  min-height: 3.2em;
+  max-width: 36ch;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--brown-soft);
+}
+.making-caption p {
+  margin: 0;
+}
+.making-caption strong {
+  color: var(--brown);
+  font-family: var(--serif);
+  font-size: 1.12rem;
+}
+.making-progress {
+  width: min(520px, 100%);
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(73, 55, 47, 0.1);
+  overflow: hidden;
+}
+.making-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--rose), var(--gold));
+  transform-origin: 0 50%;
+}
+.making-cta {
+  display: none;
+}
+
+@media (max-height: 700px) and (max-width: 820px) {
+  .making-intro {
+    display: none;
+  }
+}
+
+/* tablets and up: text column beside a large stage */
+@media (min-width: 821px) {
+  .making.is-scrolly {
+    height: 420vh;
+  }
+  .making-layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'head stage'
+      'steps stage';
+    column-gap: clamp(30px, 5vw, 80px);
+    row-gap: 26px;
+    padding-top: calc(var(--nav-h) + 20px);
+    padding-bottom: 40px;
+    align-content: center;
+  }
+  .is-static .making-layout {
+    grid-template-rows: auto 1fr;
+    min-height: 560px;
+  }
+  .making-head {
+    grid-area: head;
+    text-align: left;
+    align-self: end;
+  }
+  .making-head .display-2 {
+    font-size: clamp(2.5rem, 4.4vw, 3.8rem);
+  }
+  .making-intro {
+    margin-left: 0;
+    font-size: 1rem;
+  }
+  .making-stage {
+    grid-area: stage;
+  }
+  .making-steps {
+    grid-area: steps;
+    align-self: start;
+    justify-items: start;
+    gap: 18px;
+  }
+  .making-list {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    max-width: 440px;
+  }
+  .making-step {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    gap: 16px;
+    padding: 12px 14px;
+  }
+  .making-step:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+  .making-step.is-active {
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: var(--shadow-soft);
+  }
+  .making-num {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    font-size: 1.2rem;
+  }
+  .making-step-body {
+    display: grid;
+    gap: 2px;
+  }
+  .making-step-body strong {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    letter-spacing: 0;
+  }
+  .making-step-text {
+    display: block;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.5s var(--ease), opacity 0.4s var(--ease);
+  }
+  .making-step.is-active .making-step-text {
+    max-height: 4.5em;
+    opacity: 1;
+  }
+  .making-caption {
+    display: none;
+  }
+  .making-progress {
+    max-width: 440px;
+  }
+  .making-cta {
+    display: inline-flex;
+  }
+}
+@media (max-width: 820px) {
+  /* leave room for the floating WhatsApp button */
+  .is-scrolly .making-layout {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+}
+.making-br {
+  display: none;
+}
+@media (min-width: 821px) {
+  .making-br {
+    display: inline;
+  }
+}
+
+/* ── hero: tappable crafts ─────────────────────────────────────────── */
+.hero-card-media {
+  height: 100%;
+  will-change: transform;
+}
+.hero-polaroid .hero-card-media {
+  height: auto;
+}
+.hero-pot-media {
+  transform-origin: 50% 85%;
+}
+.hero-card-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.hero-card-hit:focus-visible {
+  outline: 3px solid var(--rose-deep);
+  outline-offset: -6px;
+  border-radius: inherit;
+}
+@media (hover: hover) {
+  .hero-card .pimg {
+    transition: transform 0.6s var(--ease), filter 0.6s var(--ease);
+  }
+  .hero-card:hover .pimg {
+    transform: scale(1.04);
+    filter: saturate(1.08);
+  }
+}
+.hero-hint {
+  position: absolute;
+  top: 4%;
+  right: 0;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px 7px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--rose-deep);
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+.hero-hint-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rose);
+}
+.hero-hint-dot::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--rose);
+  animation: hint-ping 1.6s ease-out infinite;
+}
+@keyframes hint-ping {
+  from {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.burst-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+}
+.burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.burst-ring {
+  position: absolute;
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid;
+}
+.particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 6px rgba(73, 55, 47, 0.18));
+}
+.particle > svg {
+  display: block;
+}
+.bf {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.bf-wing {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  overflow: visible;
+}
+.bf-l {
+  left: 0;
+  transform-origin: 100% 50%;
+}
+.bf-r {
+  right: 0;
+  transform-origin: 0% 50%;
+}
+.bf-body {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  width: 8%;
+  height: 46%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #fff, #f3eee8 45%, #cfc6bd);
+  box-shadow: 0 0 0 2px #2730a6;
+}
+.bf-antennae {
+  position: absolute;
+  left: 50%;
+  top: -14%;
+  width: 46%;
+  transform: translateX(-50%);
+  overflow: visible;
 }

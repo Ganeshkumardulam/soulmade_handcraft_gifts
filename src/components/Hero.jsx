@@ -1,27 +1,15 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useAnimate, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
+import { BurstLayer, useBursts } from './CraftBurst';
 import { SITE } from '../config/site';
 import { waLink, generalMessage } from '../lib/whatsapp';
 import { scrollToId } from '../lib/scroll';
 import Petals from './Petals';
-import { ArrowIcon, ProductImg, RevealLines, SparkleIcon, WhatsAppIcon, useCanHover, useMediaQuery, usePrefersReducedMotion } from './ui';
+import { ArrowIcon, ProductImg, RevealLines, SparkleIcon, WhatsAppIcon, useCanHover, useMediaQuery, usePrefersReducedMotion, useWebGL } from './ui';
 
 const HeroScene = lazy(() => import('./HeroScene'));
 
 const ease = [0.22, 1, 0.36, 1];
-
-function useWebGL() {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    try {
-      const c = document.createElement('canvas');
-      setOk(!!(c.getContext('webgl2') || c.getContext('webgl')));
-    } catch {
-      setOk(false);
-    }
-  }, []);
-  return ok;
-}
 
 export default function Hero() {
   const reduced = usePrefersReducedMotion();
@@ -45,8 +33,61 @@ export default function Hero() {
 
   // scroll parallax
   const { scrollY } = useScroll();
-  const textY = useTransform(scrollY, [0, 700], [0, reduced ? 0 : 90]);
-  const artY = useTransform(scrollY, [0, 700], [0, reduced ? 0 : -60]);
+  // (off on phones, where the copy sits directly above the cards and would slide over them)
+  const still = reduced || mobile;
+  const textY = useTransform(scrollY, [0, 700], [0, still ? 0 : 90]);
+  const artY = useTransform(scrollY, [0, 700], [0, still ? 0 : -60]);
+
+  // tap the crafts: each card reacts and releases its own little burst
+  const { bursts, fire, done } = useBursts();
+  const [tapped, setTapped] = useState(false);
+  const [lilyRef, animLily] = useAnimate();
+  const [potRef, animPot] = useAnimate();
+  const [flyRef, animFly] = useAnimate();
+  const AT = { lily: [0.42, 0.2], flowers: [0.5, 0.32], butterflies: [0.5, 0.4] };
+  const MEDIA = { lily: lilyRef, flowers: potRef, butterflies: flyRef };
+  const lastTap = useRef(0);
+  const play = (kind, auto = false) => {
+    if (!auto) {
+      setTapped(true);
+      lastTap.current = Date.now();
+    }
+    const el = MEDIA[kind].current?.closest('.hero-card');
+    if (!el) return;
+    const card = el.getBoundingClientRect();
+    const at = AT[kind];
+    if (kind === 'lily') animLily(lilyRef.current, { rotate: [0, -5, 4, -2, 0], scale: [1, 1.06, 1] }, { duration: 0.6 });
+    if (kind === 'flowers') animPot(potRef.current, { scaleY: [1, 0.9, 1.07, 0.98, 1], scaleX: [1, 1.07, 0.96, 1.01, 1] }, { duration: 0.65 });
+    if (kind === 'butterflies') animFly(flyRef.current, { rotate: [0, 7, -6, 3, 0], y: [0, -8, 0] }, { duration: 0.55 });
+    if (!reduced) fire(kind, card.left + card.width * at[0], card.top + card.height * at[1], auto);
+  };
+
+  // the crafts also come alive on their own every few seconds, while the hero is on screen
+  const section = useRef(null);
+  const playRef = useRef(play);
+  playRef.current = play;
+  useEffect(() => {
+    if (reduced) return undefined;
+    let onScreen = true;
+    let timer;
+    let last = '';
+    const io = new IntersectionObserver(([e]) => (onScreen = e.intersectionRatio > 0.35), { threshold: [0, 0.35, 0.6] });
+    if (section.current) io.observe(section.current);
+    const tick = () => {
+      const quietAfterTap = Date.now() - lastTap.current < 9000;
+      if (onScreen && !quietAfterTap && document.visibilityState === 'visible') {
+        const kinds = ['lily', 'flowers', 'butterflies'].filter((k) => k !== last);
+        last = kinds[Math.floor(Math.random() * kinds.length)];
+        playRef.current(last, true);
+      }
+      timer = setTimeout(tick, 4200 + Math.random() * 3300);
+    };
+    timer = setTimeout(tick, 3800); // after the entrance animation settles
+    return () => {
+      clearTimeout(timer);
+      io.disconnect();
+    };
+  }, [reduced]);
 
   const onMove = (e) => {
     if (!canHover || reduced) return;
@@ -56,7 +97,7 @@ export default function Hero() {
   };
 
   return (
-    <section id="home" className="hero" onPointerMove={onMove} aria-label="Welcome">
+    <section id="home" ref={section} className="hero" onPointerMove={onMove} aria-label="Welcome">
       <div className="hero-bg" aria-hidden="true">
         <span className="glow g1" />
         <span className="glow g2" />
@@ -143,7 +184,10 @@ export default function Hero() {
             animate={{ opacity: 1, rotate: -8, y: 0 }}
             transition={{ duration: 1.3, ease, delay: 0.35 }}
           >
-            <ProductImg slug="blue-lily-stem" alt="Royal blue handmade lily stem" sizes="(max-width: 820px) 40vw, 18vw" priority />
+            <div ref={lilyRef} className="hero-card-media">
+              <ProductImg slug="blue-lily-stem" alt="Royal blue handmade lily stem" sizes="(max-width: 820px) 40vw, 18vw" priority />
+            </div>
+            <button className="hero-card-hit" onClick={() => play('lily')} aria-label="Tap the blue lily to scatter its petals" />
           </motion.figure>
 
           <motion.figure
@@ -153,12 +197,15 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 1.4, ease, delay: 0.2 }}
           >
-            <ProductImg
-              slug="golden-heart-pot-table"
-              alt="Handmade yellow and maroon flower pot with a pearl heart"
-              sizes="(max-width: 820px) 70vw, 30vw"
-              priority
-            />
+            <div ref={potRef} className="hero-card-media hero-pot-media">
+              <ProductImg
+                slug="scene-golden-pot"
+                alt="Handmade yellow and maroon flower pot with a pearl heart"
+                sizes="(max-width: 820px) 70vw, 30vw"
+                priority
+              />
+            </div>
+            <button className="hero-card-hit" onClick={() => play('flowers')} aria-label="Tap the flower pot to make little flowers pop" />
           </motion.figure>
 
           <motion.figure
@@ -168,8 +215,11 @@ export default function Hero() {
             animate={{ opacity: 1, rotate: 7, y: 0 }}
             transition={{ duration: 1.3, ease, delay: 0.6 }}
           >
-            <ProductImg slug="butterfly-keychain" alt="Pink and blue handmade butterfly keychain" sizes="(max-width: 820px) 35vw, 14vw" priority />
+            <div ref={flyRef} className="hero-card-media">
+              <ProductImg slug="scene-butterfly" alt="Pink and blue handmade butterfly keychain" sizes="(max-width: 820px) 35vw, 14vw" priority />
+            </div>
             <figcaption>made by hand ♡</figcaption>
+            <button className="hero-card-hit" onClick={() => play('butterflies')} aria-label="Tap the butterfly to set butterflies free" />
           </motion.figure>
 
           <motion.div
@@ -191,6 +241,21 @@ export default function Hero() {
             </svg>
             <img src={SITE.logo.full} alt={`${SITE.name} logo`} width="150" height="150" />
           </motion.div>
+
+          <AnimatePresence>
+            {!tapped && (
+              <motion.span
+                className="hero-hint"
+                aria-hidden="true"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.3 } }}
+                transition={{ delay: 2.2, duration: 0.6 }}
+              >
+                <span className="hero-hint-dot" /> Tap a craft ✿
+              </motion.span>
+            )}
+          </AnimatePresence>
         </motion.div>
       </div>
 
@@ -205,6 +270,7 @@ export default function Hero() {
         <span className="scroll-cue-line" />
         <span>Scroll</span>
       </motion.button>
+      <BurstLayer bursts={bursts} onDone={done} />
     </section>
   );
 }
