@@ -336,6 +336,5 @@ async function collectionScene(name) {
 await mkdir(OUT, { recursive: true });
 await pedestalScene('scene-golden-pot', 'golden-heart-pot-table', { height: 760 });
 await hangingScene('scene-butterfly', 'butterfly-keychain', { height: 600 });
-await hangingScene('scene-owl', 'owl-keychain', { height: 640 });
 await giftScene('scene-keychain-gift');
 await collectionScene('scene-floral-collection');

@@ -13,6 +13,15 @@ import { motion } from 'framer-motion';
  */
 
 const rand = (a, b) => a + Math.random() * (b - a);
+const POMPOM = [
+  ['#9BD8F5', '#4FA9DA'],
+  ['#F7A8CB', '#D9649B'],
+  ['#C6B1F0', '#8F70D6'],
+  ['#9FE0C8', '#43AE8C'],
+  ['#FBE07A', '#E0B42A'],
+  ['#C9997A', '#8A5A3C'],
+  ['#FFFFFF', '#E9E1D6'],
+];
 let uid = 0;
 
 export function useBursts(max = 5) {
@@ -63,6 +72,23 @@ function make(kind, small) {
         rotate: [0, rand(-1, 1) * 420],
         dur: rand(1.4, 2),
         delay: rand(0, 0.18),
+      };
+    });
+  }
+  if (kind === 'pompoms') {
+    // fluffy pipe-cleaner pom-poms in the owl colourways
+    const n = small ? 22 : 32;
+    return Array.from({ length: n }, () => {
+      const dx = rand(-1, 0.55) * (small ? 170 : 250); // the owl tag sits at the right edge: lean left
+      const peak = -rand(small ? 110 : 150, small ? 220 : 300);
+      return {
+        size: rand(14, 28),
+        colour: POMPOM[Math.floor(Math.random() * POMPOM.length)],
+        x: [0, dx * 0.55, dx],
+        y: [0, peak, peak + rand(280, 440)],
+        rotate: [0, rand(-1, 1) * 200],
+        dur: rand(1.5, 2.1),
+        delay: rand(0, 0.16),
       };
     });
   }
@@ -162,7 +188,7 @@ function Burst({ burst, onDone }) {
     return () => clearTimeout(t);
   }, [burst.id, particles, onDone]);
 
-  const ring = kind === 'lily' ? '#3B47E0' : kind === 'flowers' ? '#C5A46D' : '#F07BB6';
+  const ring = { lily: '#3B47E0', flowers: '#C5A46D', pompoms: '#B79CE8' }[kind] ?? '#F07BB6';
   return (
     <div className="burst" style={{ left: x, top: y }}>
       <motion.span
@@ -208,7 +234,13 @@ function Burst({ burst, onDone }) {
               rotate: { duration: p.dur, delay: p.delay, ease: 'linear' },
             }}
           >
-            {isLily ? <LilyPetal shade={p.shade} /> : <LittleFlower maroon={p.maroon} />}
+            {isLily ? (
+              <LilyPetal shade={p.shade} />
+            ) : kind === 'pompoms' ? (
+              <span className="pompom" style={{ '--c1': p.colour[0], '--c2': p.colour[1] }} />
+            ) : (
+              <LittleFlower maroon={p.maroon} />
+            )}
           </motion.div>
         );
       })}

@@ -32,6 +32,10 @@ const SIZES = [
 /** Photos not used on the site (e.g. a retouch that didn't come out cleanly). */
 const SKIP = new Set(['golden-heart-pot-hand']);
 const RETOUCHED = path.join(ROOT, 'assets-source', 'retouched');
+/** Supplied already finished on a studio backdrop: resize only, no extra grading. */
+const FINISHED = /^owl-keychain-/;
+/** Owl colourways also get a tight crop for the small swing-tag card in the hero. */
+const OWL_TAG = /^owl-keychain-(?!collection)(.+)$/;
 
 async function processProducts() {
   const srcDir = path.join(SRC, 'products');
@@ -48,9 +52,15 @@ async function processProducts() {
     const meta = await sharp(input).metadata();
 
     for (const { suffix, width } of SIZES) {
-      await sharp(input)
+      const finished = FINISHED.test(name);
+      let img = sharp(input)
         .rotate() // respect EXIF orientation
-        .resize({ width: Math.min(width, meta.width), withoutEnlargement: true })
+        .resize({ width: Math.min(width, meta.width), withoutEnlargement: true });
+      if (finished) {
+        await img.webp({ quality: 86, effort: 5 }).toFile(path.join(outDir, `${name}-${suffix}.webp`));
+        continue;
+      }
+      await img
         // Gentle, natural enhancement: slight exposure + saturation lift
         .modulate({ brightness: 1.04, saturation: 1.05 })
         // Mild contrast curve around mid-grey
@@ -58,6 +68,16 @@ async function processProducts() {
         .sharpen({ sigma: suffix === 'sm' ? 0.5 : 0.8, m1: 0.6, m2: 1.2 })
         .webp({ quality: 84, effort: 5 })
         .toFile(path.join(outDir, `${name}-${suffix}.webp`));
+    }
+    const tag = name.match(OWL_TAG);
+    if (tag) {
+      // owl + chain, framed for a 0.78 portrait card (source photos are 2000×2000)
+      const k = meta.width / 2000;
+      await sharp(input)
+        .extract({ left: Math.round(270 * k), top: Math.round(40 * k), width: Math.round(1480 * k), height: Math.round(1900 * k) })
+        .resize({ width: 420 })
+        .webp({ quality: 86, effort: 5 })
+        .toFile(path.join(outDir, `owl-tag-${tag[1]}.webp`));
     }
     console.log(`✓ ${name} (${meta.width}×${meta.height})${input === retouched ? ' [retouched]' : ''}`);
   }

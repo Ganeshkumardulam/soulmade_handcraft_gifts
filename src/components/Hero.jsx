@@ -11,6 +11,17 @@ const HeroScene = lazy(() => import('./HeroScene'));
 
 const ease = [0.22, 1, 0.36, 1];
 
+/** Owl keychain colourways shown on the little swing tag (cropped by `npm run images`). */
+const OWLS = [
+  { id: 'sky', name: 'sky blue and pink' },
+  { id: 'lavender', name: 'lavender' },
+  { id: 'mint', name: 'mint and peach' },
+  { id: 'pink', name: 'pink' },
+  { id: 'yellow', name: 'sunshine yellow' },
+  { id: 'brown', name: 'cocoa brown' },
+];
+const owlSrc = (id) => `/images/products/owl-tag-${id}.webp`;
+
 export default function Hero() {
   const reduced = usePrefersReducedMotion();
   const canHover = useCanHover();
@@ -29,6 +40,7 @@ export default function Hero() {
   const l1 = layer(-14);
   const l2 = layer(22);
   const l3 = layer(34);
+  const l4 = layer(-20);
 
   // scroll parallax
   const { scrollY } = useScroll();
@@ -43,8 +55,17 @@ export default function Hero() {
   const [lilyRef, animLily] = useAnimate();
   const [potRef, animPot] = useAnimate();
   const [flyRef, animFly] = useAnimate();
-  const AT = { lily: [0.42, 0.2], flowers: [0.5, 0.32], butterflies: [0.5, 0.4] };
-  const MEDIA = { lily: lilyRef, flowers: potRef, butterflies: flyRef };
+  const [owlRef, animOwl] = useAnimate();
+  const [owl, setOwl] = useState(0);
+  useEffect(() => {
+    // warm the cache so colour swaps are instant
+    OWLS.forEach(({ id }) => {
+      const img = new Image();
+      img.src = owlSrc(id);
+    });
+  }, []);
+  const AT = { lily: [0.42, 0.2], flowers: [0.5, 0.32], butterflies: [0.5, 0.4], pompoms: [0.5, 0.62] };
+  const MEDIA = { lily: lilyRef, flowers: potRef, butterflies: flyRef, pompoms: owlRef };
   const lastTap = useRef(0);
   const play = (kind, auto = false) => {
     if (!auto) {
@@ -58,6 +79,11 @@ export default function Hero() {
     if (kind === 'lily') animLily(lilyRef.current, { rotate: [0, -5, 4, -2, 0], scale: [1, 1.06, 1] }, { duration: 0.6 });
     if (kind === 'flowers') animPot(potRef.current, { scaleY: [1, 0.9, 1.07, 0.98, 1], scaleX: [1, 1.07, 0.96, 1.01, 1] }, { duration: 0.65 });
     if (kind === 'butterflies') animFly(flyRef.current, { rotate: [0, 7, -6, 3, 0], y: [0, -8, 0] }, { duration: 0.55 });
+    if (kind === 'pompoms') {
+      // the tag swings on its ring, and the owl changes colour
+      animOwl(el, { rotate: [0, 16, -12, 8, -4, 0] }, { duration: 1.1, ease: 'easeOut' });
+      setOwl((i) => (i + 1) % OWLS.length);
+    }
     if (!reduced) fire(kind, card.left + card.width * at[0], card.top + card.height * at[1], auto);
   };
 
@@ -75,7 +101,7 @@ export default function Hero() {
     const tick = () => {
       const quietAfterTap = Date.now() - lastTap.current < 9000;
       if (onScreen && !quietAfterTap && document.visibilityState === 'visible') {
-        const kinds = ['lily', 'flowers', 'butterflies'].filter((k) => k !== last);
+        const kinds = ['lily', 'flowers', 'butterflies', 'pompoms'].filter((k) => k !== last);
         last = kinds[Math.floor(Math.random() * kinds.length)];
         playRef.current(last, true);
       }
@@ -220,6 +246,36 @@ export default function Hero() {
             <figcaption>made by hand ♡</figcaption>
             <button className="hero-card-hit" onClick={() => play('butterflies')} aria-label="Tap the butterfly to set butterflies free" />
           </motion.figure>
+
+          <motion.div className="hero-owl-wrap" style={l4}>
+            <motion.figure
+              ref={owlRef}
+              className="hero-card hero-owl"
+              initial={{ opacity: 0, y: -40, rotate: -10 }}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              transition={{ duration: 1.3, ease, delay: 0.75 }}
+            >
+              <span className="hero-owl-eyelet" aria-hidden="true" />
+              <AnimatePresence initial={false}>
+                <motion.img
+                  key={OWLS[owl].id}
+                  className="hero-owl-img"
+                  src={owlSrc(OWLS[owl].id)}
+                  alt={`Handmade ${OWLS[owl].name} owl keychain`}
+                  initial={{ opacity: 0, scale: 0.85, rotateY: 70 }}
+                  animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+                  exit={{ opacity: 0, scale: 1.08, rotateY: -70 }}
+                  transition={{ duration: 0.55, ease }}
+                  draggable="false"
+                />
+              </AnimatePresence>
+              <button
+                className="hero-card-hit"
+                onClick={() => play('pompoms')}
+                aria-label="Tap the owl keychain to see another colour"
+              />
+            </motion.figure>
+          </motion.div>
 
           <AnimatePresence>
             {!tapped && (

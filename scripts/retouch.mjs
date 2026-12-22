@@ -15,7 +15,6 @@ import { execFileSync } from 'node:child_process';
 import { readFile, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { isolateOwl } from './owl-isolate.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'assets-source', 'originals', 'products');
@@ -50,8 +49,6 @@ const JOBS = [
     },
   },
   { name: 'bunny-blossom-pot', mode: 'keep' },
-  // held in a palm: isolated by colour instead of the generic remover (see owl-isolate.mjs)
-  { name: 'owl-keychain', mode: 'center', canvas: [1200, 1500], fill: 0.66, isolate: isolateOwl },
   { name: 'butterfly-keychain', mode: 'center', canvas: [1200, 1500], fill: 0.62 },
   { name: 'golden-heart-pot-table', mode: 'center', canvas: [1200, 1500], fill: 0.72 },
   {

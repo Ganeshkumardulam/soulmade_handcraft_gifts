@@ -9,7 +9,7 @@ const COLLAGE = [
   { slug: 'family-photo-frame', alt: 'Handmade family photo frame with flowers and bunnies', cls: 'c1', speed: -60 },
   { slug: 'bunny-blossom-pot', alt: 'Blue bunny blossom pot held in hand', cls: 'c2', speed: 40 },
   { slug: 'yellow-lily-stem', alt: 'Yellow handmade lily with pink bow', cls: 'c3', speed: -100 },
-  { slug: 'owl-keychain', alt: 'Small handmade owl keychain resting on a palm', cls: 'c4', speed: 70 },
+  { slug: 'owl-keychain-lavender', alt: 'Lavender handmade owl keychain', cls: 'c4', speed: 70 },
 ];
 
 const VALUES = [
