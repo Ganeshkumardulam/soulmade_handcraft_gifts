@@ -2709,3 +2709,9 @@ em.accent,
   transform: translateX(-50%);
   overflow: visible;
 }
+@media (max-width: 700px) {
+  /* many particles at once: skip the per-particle shadow on phones */
+  .particle {
+    filter: none;
+  }
+}

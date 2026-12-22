@@ -33,7 +33,7 @@ export function useBursts(max = 5) {
 
 function make(kind, small) {
   if (kind === 'lily') {
-    const n = small ? 14 : 20;
+    const n = small ? 24 : 34;
     return Array.from({ length: n }, (_, i) => {
       const a = (i / n) * Math.PI * 2 + rand(-0.25, 0.25);
       const d = rand(small ? 80 : 110, small ? 170 : 240);
@@ -51,7 +51,7 @@ function make(kind, small) {
     });
   }
   if (kind === 'flowers') {
-    const n = small ? 16 : 24;
+    const n = small ? 28 : 40;
     return Array.from({ length: n }, () => {
       const dx = rand(-1, 1) * (small ? 150 : 230);
       const peak = -rand(small ? 140 : 180, small ? 250 : 330);
@@ -67,7 +67,7 @@ function make(kind, small) {
     });
   }
   // butterflies
-  const n = small ? 5 : 7;
+  const n = small ? 9 : 12;
   const W = window.innerWidth, H = window.innerHeight;
   return Array.from({ length: n }, (_, i) => {
     const side = i % 2 ? 1 : -1;
@@ -82,7 +82,7 @@ function make(kind, small) {
       y: ys,
       rotate: [0, side * 18, -side * 12, side * 14, side * 6],
       dur: rand(2.6, 3.6),
-      delay: i * 0.09,
+      delay: i * (small ? 0.07 : 0.06),
       flap: rand(0.24, 0.32),
     };
   });
