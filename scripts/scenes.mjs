@@ -238,7 +238,7 @@ async function hangingScene(name, cutName, { height = 640, cut: cutOpts = {}, W 
 /** Flat-lay: keychains nestled in an open gift box with ribbon and tag. */
 async function giftScene(name) {
   const W = 1600, H = 1200;
-  const fly = await placed(await loadCut('butterfly-keychain'), 600);
+  const fly = await placed(await loadCut('butterfly-pink'), 600);
   const flyR = await sharp(fly.buf).rotate(10, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
   const fm = await sharp(flyR).metadata();
   const sf = await castShadow(flyR, { blur: 10, opacity: 0.3 });
@@ -296,9 +296,9 @@ async function giftScene(name) {
 /** Floral collection: lily card, flower pot and keychain on staggered pedestals. */
 async function collectionScene(name) {
   const W = 1600, H = 1100, floorY = 800;
-  const potCut = await placed(await loadCut('golden-heart-pot-table'), 470);
-  const lily = await placed(await loadCut('blue-lily-stem'), 720);
-  const bunny = await placed(await loadCut('butterfly-keychain'), 330);
+  const potCut = await placed(await loadCut('pot-yellow'), 470);
+  const lily = await placed(await loadCut('lily-stem-blue'), 720);
+  const bunny = await placed(await loadCut('butterfly-pink'), 330);
   const plA = plinth(800, 860, 230, 46, 400);
   const plB = plinth(1240, 930, 170, 34, 300, ['#FBF7F0', '#E6EADF', '#C3CCB7']);
   const lilyR = await sharp(lily.buf).rotate(-5, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
@@ -334,7 +334,8 @@ async function collectionScene(name) {
 }
 
 await mkdir(OUT, { recursive: true });
-await pedestalScene('scene-golden-pot', 'golden-heart-pot-table', { height: 760 });
-await hangingScene('scene-butterfly', 'butterfly-keychain', { height: 600 });
+// one set per colourway: the hero cards cycle through these
+for (const c of ['yellow', 'pink', 'lavender', 'white', 'blue', 'peach']) await pedestalScene(`scene-pot-${c}`, `pot-${c}`, { height: 760 });
+for (const c of ['pink', 'lavender', 'sky', 'yellow', 'mint', 'red']) await hangingScene(`scene-butterfly-${c}`, `butterfly-${c}`, { height: 600 });
 await giftScene('scene-keychain-gift');
 await collectionScene('scene-floral-collection');

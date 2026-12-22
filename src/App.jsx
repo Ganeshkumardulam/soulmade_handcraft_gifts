@@ -18,6 +18,7 @@ import { scrollToId } from './lib/scroll';
 export default function App() {
   const [filter, setFilter] = useState('all');
   const [activeProduct, setActiveProduct] = useState(null);
+  const [startColour, setStartColour] = useState(null);
   const [prefill, setPrefill] = useState(null);
 
   const exploreCategory = useCallback((categoryId) => {
@@ -25,7 +26,8 @@ export default function App() {
     scrollToId('creations');
   }, []);
 
-  const openProduct = useCallback((productId) => {
+  const openProduct = useCallback((productId, colour = null) => {
+    setStartColour(colour);
     setActiveProduct(PRODUCTS.find((p) => p.id === productId) ?? null);
   }, []);
 
@@ -63,6 +65,7 @@ export default function App() {
       <WhatsAppFloat />
       <ProductModal
         product={activeProduct}
+        colour={startColour}
         onClose={() => setActiveProduct(null)}
         onCustomize={customizeProduct}
       />

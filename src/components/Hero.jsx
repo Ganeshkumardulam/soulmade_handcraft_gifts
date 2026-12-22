@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useAnimate, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
-import { BurstLayer, useBursts } from './CraftBurst';
+import { BUNNY_TINTS, BUTTERFLY_TINTS, BurstLayer, LILY_TINTS, POT_TINTS, useBursts } from './CraftBurst';
 import { SITE } from '../config/site';
 import { waLink, generalMessage } from '../lib/whatsapp';
 import { scrollToId } from '../lib/scroll';
@@ -22,6 +22,60 @@ const OWLS = [
 ];
 const owlSrc = (id) => `/images/products/owl-tag-${id}.webp`;
 
+/** Lily stem colourways shown on the Best Wishes card (cropped by `npm run images`). */
+const LILIES = [
+  { id: 'blue', name: 'royal blue' },
+  { id: 'red', name: 'red' },
+  { id: 'pink', name: 'pink' },
+  { id: 'white', name: 'white' },
+  { id: 'yellow', name: 'sunshine yellow' },
+  { id: 'orange', name: 'orange' },
+];
+const lilySrc = (id) => `/images/products/lily-tag-${id}.webp`;
+
+/** “Hello” bunny pot colourways shown on the little top-left card (cropped by `npm run images`). */
+const BUNNIES = [
+  { id: 'blue', name: 'royal blue' },
+  { id: 'pink', name: 'pink' },
+  { id: 'lavender', name: 'lavender' },
+  { id: 'brown', name: 'cocoa brown' },
+  { id: 'red', name: 'red' },
+  { id: 'mint', name: 'mint green' },
+];
+const bunnySrc = (id) => `/images/products/bunny-tag-${id}.webp`;
+
+/** Flower pot and butterfly keychain colourways, each in its own styled set (`npm run scenes`). */
+const POTS = [
+  { id: 'yellow', name: 'yellow and maroon' },
+  { id: 'pink', name: 'pink and magenta' },
+  { id: 'lavender', name: 'lavender and purple' },
+  { id: 'white', name: 'white and red' },
+  { id: 'blue', name: 'sky blue and navy' },
+  { id: 'peach', name: 'peach and orange' },
+];
+const FLIES = [
+  { id: 'pink', name: 'pink and royal blue' },
+  { id: 'lavender', name: 'lavender and purple' },
+  { id: 'sky', name: 'sky blue and navy' },
+  { id: 'yellow', name: 'yellow and orange' },
+  { id: 'mint', name: 'mint and green' },
+  { id: 'red', name: 'cream and red' },
+];
+const POT_SIZES = '(max-width: 820px) 70vw, 30vw';
+const FLY_SIZES = '(max-width: 820px) 35vw, 14vw';
+/** Fetch a scene ahead of time with the same srcset, so the browser caches the file it will use. */
+function preloadScene(slug, sizes) {
+  const img = new Image();
+  img.sizes = sizes;
+  img.srcset = `/images/products/${slug}-sm.webp 640w, /images/products/${slug}-lg.webp 1400w`;
+}
+const swap = {
+  initial: { opacity: 0, scale: 1.05 },
+  animate: { opacity: 1, scale: 1 },
+  exit: { opacity: 0, scale: 0.97 },
+  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+};
+
 export default function Hero() {
   const reduced = usePrefersReducedMotion();
   const canHover = useCanHover();
@@ -41,6 +95,7 @@ export default function Hero() {
   const l2 = layer(22);
   const l3 = layer(34);
   const l4 = layer(-20);
+  const l5 = layer(28);
 
   // scroll parallax
   const { scrollY } = useScroll();
@@ -56,16 +111,24 @@ export default function Hero() {
   const [potRef, animPot] = useAnimate();
   const [flyRef, animFly] = useAnimate();
   const [owlRef, animOwl] = useAnimate();
+  const [bunnyRef, animBunny] = useAnimate();
   const [owl, setOwl] = useState(0);
+  const [lily, setLily] = useState(0);
+  const [pot, setPot] = useState(0);
+  const [fly, setFly] = useState(0);
+  const [bunny, setBunny] = useState(0);
+  // the next colourway of each set is fetched while the current one is showing
+  useEffect(() => preloadScene(`scene-pot-${POTS[(pot + 1) % POTS.length].id}`, POT_SIZES), [pot]);
+  useEffect(() => preloadScene(`scene-butterfly-${FLIES[(fly + 1) % FLIES.length].id}`, FLY_SIZES), [fly]);
   useEffect(() => {
     // warm the cache so colour swaps are instant
-    OWLS.forEach(({ id }) => {
+    [...OWLS.map(({ id }) => owlSrc(id)), ...LILIES.slice(1).map(({ id }) => lilySrc(id)), ...BUNNIES.slice(1).map(({ id }) => bunnySrc(id))].forEach((src) => {
       const img = new Image();
-      img.src = owlSrc(id);
+      img.src = src;
     });
   }, []);
-  const AT = { lily: [0.42, 0.2], flowers: [0.5, 0.32], butterflies: [0.5, 0.4], pompoms: [0.5, 0.62] };
-  const MEDIA = { lily: lilyRef, flowers: potRef, butterflies: flyRef, pompoms: owlRef };
+  const AT = { lily: [0.44, 0.15], flowers: [0.5, 0.32], butterflies: [0.5, 0.4], pompoms: [0.5, 0.62], bunnies: [0.5, 0.35] };
+  const MEDIA = { lily: lilyRef, flowers: potRef, butterflies: flyRef, pompoms: owlRef, bunnies: bunnyRef };
   const lastTap = useRef(0);
   const play = (kind, auto = false) => {
     if (!auto) {
@@ -76,15 +139,39 @@ export default function Hero() {
     if (!el) return;
     const card = el.getBoundingClientRect();
     const at = AT[kind];
-    if (kind === 'lily') animLily(lilyRef.current, { rotate: [0, -5, 4, -2, 0], scale: [1, 1.06, 1] }, { duration: 0.6 });
-    if (kind === 'flowers') animPot(potRef.current, { scaleY: [1, 0.9, 1.07, 0.98, 1], scaleX: [1, 1.07, 0.96, 1.01, 1] }, { duration: 0.65 });
-    if (kind === 'butterflies') animFly(flyRef.current, { rotate: [0, 7, -6, 3, 0], y: [0, -8, 0] }, { duration: 0.55 });
+    if (kind === 'lily') {
+      // the petals scatter, and a lily in the next colour blooms in their place
+      animLily(lilyRef.current, { rotate: [0, -5, 4, -2, 0], scale: [1, 1.06, 1] }, { duration: 0.6 });
+      setLily((i) => (i + 1) % LILIES.length);
+    }
+    if (kind === 'flowers') {
+      // the blooms spill out, and the pot comes back in its next colourway
+      animPot(potRef.current, { scaleY: [1, 0.9, 1.07, 0.98, 1], scaleX: [1, 1.07, 0.96, 1.01, 1] }, { duration: 0.65 });
+      setPot((i) => (i + 1) % POTS.length);
+    }
+    if (kind === 'butterflies') {
+      // the butterflies fly off, and a keychain in another colour hangs in their place
+      animFly(flyRef.current, { rotate: [0, 7, -6, 3, 0], y: [0, -8, 0] }, { duration: 0.55 });
+      setFly((i) => (i + 1) % FLIES.length);
+    }
     if (kind === 'pompoms') {
       // the tag swings on its ring, and the owl changes colour
       animOwl(el, { rotate: [0, 16, -12, 8, -4, 0] }, { duration: 1.1, ease: 'easeOut' });
       setOwl((i) => (i + 1) % OWLS.length);
     }
-    if (!reduced) fire(kind, card.left + card.width * at[0], card.top + card.height * at[1], auto);
+    if (kind === 'bunnies') {
+      // the pot hops, its bunnies bound away, and it lands in the next colourway
+      animBunny(bunnyRef.current, { y: [0, -14, 0, -6, 0], scaleY: [1, 0.9, 1.06, 0.97, 1] }, { duration: 0.7 });
+      setBunny((i) => (i + 1) % BUNNIES.length);
+    }
+    const tint =
+      {
+        lily: LILY_TINTS[LILIES[lily].id],
+        flowers: POT_TINTS[POTS[pot].id],
+        butterflies: BUTTERFLY_TINTS[FLIES[fly].id],
+        bunnies: BUNNY_TINTS[BUNNIES[bunny].id],
+      }[kind] ?? null;
+    if (!reduced) fire(kind, card.left + card.width * at[0], card.top + card.height * at[1], auto, tint);
   };
 
   // the crafts also come alive on their own every few seconds, while the hero is on screen
@@ -101,7 +188,7 @@ export default function Hero() {
     const tick = () => {
       const quietAfterTap = Date.now() - lastTap.current < 9000;
       if (onScreen && !quietAfterTap && document.visibilityState === 'visible') {
-        const kinds = ['lily', 'flowers', 'butterflies', 'pompoms'].filter((k) => k !== last);
+        const kinds = ['lily', 'flowers', 'butterflies', 'pompoms', 'bunnies'].filter((k) => k !== last);
         last = kinds[Math.floor(Math.random() * kinds.length)];
         playRef.current(last, true);
       }
@@ -209,10 +296,27 @@ export default function Hero() {
             animate={{ opacity: 1, rotate: -8, y: 0 }}
             transition={{ duration: 1.3, ease, delay: 0.35 }}
           >
-            <div ref={lilyRef} className="hero-card-media">
-              <ProductImg slug="blue-lily-stem" alt="Royal blue handmade lily stem" sizes="(max-width: 820px) 40vw, 18vw" priority />
+            <div ref={lilyRef} className="hero-card-media hero-lily-media">
+              <AnimatePresence initial={false}>
+                <motion.img
+                  key={LILIES[lily].id}
+                  className="hero-lily-img"
+                  src={lilySrc(LILIES[lily].id)}
+                  alt={`Handmade ${LILIES[lily].name} lily stem on a Best Wishes card`}
+                  initial={{ opacity: 0, scale: 0.9, rotateY: 70 }}
+                  animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+                  exit={{ opacity: 0, scale: 1.06, rotateY: -70 }}
+                  transition={{ duration: 0.6, ease }}
+                  fetchPriority={lily === 0 ? 'high' : undefined}
+                  draggable="false"
+                />
+              </AnimatePresence>
             </div>
-            <button className="hero-card-hit" onClick={() => play('lily')} aria-label="Tap the blue lily to scatter its petals" />
+            <button
+              className="hero-card-hit"
+              onClick={() => play('lily')}
+              aria-label="Tap the lily to scatter its petals and see another colour"
+            />
           </motion.figure>
 
           <motion.figure
@@ -222,15 +326,23 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 1.4, ease, delay: 0.2 }}
           >
-            <div ref={potRef} className="hero-card-media hero-pot-media">
-              <ProductImg
-                slug="scene-golden-pot"
-                alt="Handmade yellow and maroon flower pot with a pearl heart"
-                sizes="(max-width: 820px) 70vw, 30vw"
-                priority
-              />
+            <div ref={potRef} className="hero-card-media hero-pot-media hero-swap">
+              <AnimatePresence initial={false}>
+                <motion.div key={POTS[pot].id} className="hero-swap-layer" {...swap}>
+                  <ProductImg
+                    slug={`scene-pot-${POTS[pot].id}`}
+                    alt={`Handmade ${POTS[pot].name} flower pot with a pearl heart`}
+                    sizes={POT_SIZES}
+                    priority={pot === 0}
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
-            <button className="hero-card-hit" onClick={() => play('flowers')} aria-label="Tap the flower pot to make little flowers pop" />
+            <button
+              className="hero-card-hit"
+              onClick={() => play('flowers')}
+              aria-label="Tap the flower pot to make little flowers pop and see another colour"
+            />
           </motion.figure>
 
           <motion.figure
@@ -240,11 +352,20 @@ export default function Hero() {
             animate={{ opacity: 1, rotate: 7, y: 0 }}
             transition={{ duration: 1.3, ease, delay: 0.6 }}
           >
-            <div ref={flyRef} className="hero-card-media">
-              <ProductImg slug="scene-butterfly" alt="Pink and blue handmade butterfly keychain" sizes="(max-width: 820px) 35vw, 14vw" priority />
+            <div ref={flyRef} className="hero-card-media hero-swap">
+              <AnimatePresence initial={false}>
+                <motion.div key={FLIES[fly].id} className="hero-swap-layer" {...swap}>
+                  <ProductImg
+                    slug={`scene-butterfly-${FLIES[fly].id}`}
+                    alt={`Handmade ${FLIES[fly].name} butterfly keychain`}
+                    sizes={FLY_SIZES}
+                    priority={fly === 0}
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
             <figcaption>made by hand ♡</figcaption>
-            <button className="hero-card-hit" onClick={() => play('butterflies')} aria-label="Tap the butterfly to set butterflies free" />
+            <button className="hero-card-hit" onClick={() => play('butterflies')} aria-label="Tap the butterfly to set butterflies free and see another colour" />
           </motion.figure>
 
           <motion.div className="hero-owl-wrap" style={l4}>
@@ -276,6 +397,35 @@ export default function Hero() {
               />
             </motion.figure>
           </motion.div>
+
+          <motion.figure
+            className="hero-card hero-bunny"
+            style={l5}
+            initial={{ opacity: 0, y: -30, rotate: 4 }}
+            animate={{ opacity: 1, y: 0, rotate: -6 }}
+            transition={{ duration: 1.2, ease, delay: 0.85 }}
+          >
+            <div ref={bunnyRef} className="hero-card-media hero-bunny-media">
+              <AnimatePresence initial={false}>
+                <motion.img
+                  key={BUNNIES[bunny].id}
+                  className="hero-bunny-img"
+                  src={bunnySrc(BUNNIES[bunny].id)}
+                  alt={`Handmade ${BUNNIES[bunny].name} “hello” bunny blossom pot`}
+                  initial={{ opacity: 0, scale: 0.85, rotateY: 70 }}
+                  animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+                  exit={{ opacity: 0, scale: 1.08, rotateY: -70 }}
+                  transition={{ duration: 0.55, ease }}
+                  draggable="false"
+                />
+              </AnimatePresence>
+            </div>
+            <button
+              className="hero-card-hit"
+              onClick={() => play('bunnies')}
+              aria-label="Tap the bunny pot to make the bunnies hop and see another colour"
+            />
+          </motion.figure>
 
           <AnimatePresence>
             {!tapped && (

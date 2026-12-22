@@ -29,29 +29,6 @@ const CUTS = path.join(ROOT, 'assets-source', 'cutouts');
  */
 const JOBS = [
   {
-    name: 'blue-lily-stem',
-    mode: 'keep',
-    // the gift card is a clean shape: keep it whole, punch its hanging hole, and allow only the leaves outside it
-    shapes: {
-      force: '<path d="M327,390 A213,168 0 0 1 753,390 L756,560 L770,1528 L297,1538 Z"/>',
-      clear: '<ellipse cx="641" cy="325" rx="58" ry="30" transform="rotate(22 641 325)"/>',
-      allow: '<polygon points="250,290 955,290 955,548 762,548 762,518 330,518 330,500 250,500"/>',
-      skin: [758, 505, 815, 565], // a fingertip peeks out under the leaf: keep only the green leaf here
-    },
-  },
-  {
-    name: 'yellow-lily-stem',
-    mode: 'keep',
-    shapes: {
-      force: '<path d="M215,297 A289,274 0 0 1 792,297 L805,1600 L292,1600 Z"/>',
-      clear: '<ellipse cx="646" cy="220" rx="104" ry="52" transform="rotate(50 646 220)"/>',
-      allow: '<rect x="0" y="385" width="815" height="1215"/><rect x="815" y="350" width="356" height="215"/><rect x="214" y="0" width="601" height="385"/>',
-    },
-  },
-  { name: 'bunny-blossom-pot', mode: 'keep' },
-  { name: 'butterfly-keychain', mode: 'center', canvas: [1200, 1500], fill: 0.62 },
-  { name: 'golden-heart-pot-table', mode: 'center', canvas: [1200, 1500], fill: 0.72 },
-  {
     name: 'name-photo-stand',
     mode: 'keep',
     braid: 'pink',

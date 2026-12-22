@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { CATEGORIES, PRODUCTS, categoryById } from '../data/catalog';
 import { waLink, productMessage } from '../lib/whatsapp';
 import { scrollToId } from '../lib/scroll';
 import TiltCard from './TiltCard';
+import ColourCarousel from './ColourCarousel';
 import { ArrowIcon, IllustrationImg, PlaceholderArt, ProductImg, SectionHeading, WhatsAppIcon } from './ui';
 
 const ease = [0.22, 1, 0.36, 1];
@@ -81,52 +83,83 @@ export default function Creations({ filter, onFilterChange, onOpen, onCustomize 
               variants={{ show: { transition: { staggerChildren: 0.07 } } }}
             >
               {list.map((p, i) => (
-                <motion.article
+                <ProductCard
                   key={p.id}
-                  className={`product-card layout-${filter === 'all' ? p.layout : 'regular'}`}
-                  variants={{
-                    hidden: { opacity: 0, y: 40 },
-                    show: { opacity: 1, y: 0, transition: { duration: 0.8, ease } },
-                  }}
-                >
-                  <TiltCard className="product-media-wrap" max={5}>
-                    <button className="product-media" onClick={() => onOpen(p.id)} aria-label={`View details: ${p.name}`}>
-                      <ProductImg slug={p.images[0]} alt={p.alt} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 32vw" />
-                      <span className="product-view">
-                        View details <ArrowIcon />
-                      </span>
-                    </button>
-                  </TiltCard>
-                  <div className="product-info">
-                    <p className="product-cat">{categoryById[p.category].name}</p>
-                    <h3>
-                      <button className="link-reset" onClick={() => onOpen(p.id)}>
-                        {p.name}
-                      </button>
-                    </h3>
-                    <p className="product-short">{p.short}</p>
-                    <div className="product-actions">
-                      <button className="btn btn-primary btn-sm" onClick={() => onCustomize(p)}>
-                        Customized Order
-                      </button>
-                      <a
-                        className="btn-icon"
-                        href={waLink(productMessage(p.name))}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Ask about ${p.name} on WhatsApp`}
-                        title="Ask on WhatsApp"
-                      >
-                        <WhatsAppIcon size={18} />
-                      </a>
-                    </div>
-                  </div>
-                </motion.article>
+                  product={p}
+                  index={i}
+                  layout={filter === 'all' ? p.layout : 'regular'}
+                  onOpen={onOpen}
+                  onCustomize={onCustomize}
+                />
               ))}
             </motion.div>
           )}
         </AnimatePresence>
       </div>
     </section>
+  );
+}
+
+const SIZES = '(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 32vw';
+
+function ProductCard({ product: p, index, layout, onOpen, onCustomize }) {
+  const [active, setActive] = useState(0);
+  const colour = p.colours?.[active];
+  // the chosen colourway travels with the enquiry
+  const label = colour ? `${p.name} (${colour.name.toLowerCase()})` : p.name;
+  const open = () => onOpen(p.id, colour);
+
+  return (
+    <motion.article
+      className={`product-card layout-${layout}`}
+      variants={{
+        hidden: { opacity: 0, y: 40 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.8, ease } },
+      }}
+    >
+      <TiltCard className="product-media-wrap" max={5}>
+        {p.colours ? (
+          <ColourCarousel
+            product={p}
+            sizes={SIZES}
+            active={active}
+            onActive={setActive}
+            onOpen={(c) => onOpen(p.id, c)}
+            delay={(index % 3) * 1100}
+          />
+        ) : (
+          <button className="product-media" onClick={open} aria-label={`View details: ${p.name}`}>
+            <ProductImg slug={p.images[0]} alt={p.alt} sizes={SIZES} />
+            <span className="product-view">
+              View details <ArrowIcon />
+            </span>
+          </button>
+        )}
+      </TiltCard>
+      <div className="product-info">
+        <p className="product-cat">{categoryById[p.category].name}</p>
+        <h3>
+          <button className="link-reset" onClick={open}>
+            {p.name}
+          </button>
+        </h3>
+        <p className="product-short">{p.short}</p>
+        <div className="product-actions">
+          <button className="btn btn-primary btn-sm" onClick={() => onCustomize({ ...p, name: label })}>
+            Customized Order
+          </button>
+          <a
+            className="btn-icon"
+            href={waLink(productMessage(label))}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Ask about ${label} on WhatsApp`}
+            title="Ask on WhatsApp"
+          >
+            <WhatsAppIcon size={18} />
+          </a>
+        </div>
+      </div>
+    </motion.article>
   );
 }

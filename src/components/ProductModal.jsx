@@ -6,12 +6,19 @@ import { ProductImg, SparkleIcon, WhatsAppIcon } from './ui';
 
 const ease = [0.22, 1, 0.36, 1];
 
-export default function ProductModal({ product, onClose, onCustomize }) {
-  return <AnimatePresence>{product && <Dialog key={product.id} product={product} onClose={onClose} onCustomize={onCustomize} />}</AnimatePresence>;
+export default function ProductModal({ product, colour, onClose, onCustomize }) {
+  return (
+    <AnimatePresence>
+      {product && <Dialog key={product.id} product={product} colour={colour} onClose={onClose} onCustomize={onCustomize} />}
+    </AnimatePresence>
+  );
 }
 
-function Dialog({ product, onClose, onCustomize }) {
-  const [active, setActive] = useState(0);
+function Dialog({ product, colour, onClose, onCustomize }) {
+  // open on the colourway the visitor was looking at
+  const [active, setActive] = useState(() =>
+    Math.max(0, colour ? product.images.findIndex((s) => s === colour.slug || s === colour.photo) : 0),
+  );
   const closeRef = useRef(null);
   const panelRef = useRef(null);
 

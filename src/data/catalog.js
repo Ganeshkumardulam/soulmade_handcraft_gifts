@@ -7,7 +7,9 @@
  * product cut-outs by `npm run scenes` (the products themselves are unaltered).
  *
  * To add a product: drop the original photo into assets-source/originals/products,
- * run `npm run images`, then add an entry below. No prices are shown on purpose.
+ * run `npm run images`, then add an entry below. Products made in several colourways
+ * also list `colours` (card photo `slug`, matching modal `photo`, two swatch colours):
+ * their cards become a swipeable colour carousel. No prices are shown on purpose.
  */
 
 export const productImage = (slug, size = 'lg') => `/images/products/${slug}-${size}.webp`;
@@ -60,14 +62,31 @@ export const categoryById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]))
 
 export const PRODUCTS = [
   {
-    id: 'golden-heart-flower-pot',
-    name: 'Golden Heart Flower Pot',
+    id: 'heart-flower-pot',
+    name: 'Pearl Heart Flower Pot',
     category: 'pipe-cleaner-flowers',
-    images: ['scene-golden-pot', 'golden-heart-pot-table'],
-    alt: 'Handmade pot of yellow and maroon pipe cleaner flowers in a ribbed beige pot with a maroon heart and pearl',
-    short: 'Sunny yellow and deep maroon blooms in a hand-ribbed pot with a pearl-set heart.',
+    images: [
+      'scene-pot-yellow',
+      'pot-collection',
+      'pot-yellow',
+      'pot-pink',
+      'pot-lavender',
+      'pot-white',
+      'pot-blue',
+      'pot-peach',
+    ],
+    colours: [
+      { id: 'yellow', name: 'Yellow & maroon', slug: 'scene-pot-yellow', photo: 'pot-yellow', swatch: ['#F7C531', '#8E1F32'] },
+      { id: 'pink', name: 'Pink & magenta', slug: 'scene-pot-pink', photo: 'pot-pink', swatch: ['#F6B8CF', '#B0245E'] },
+      { id: 'lavender', name: 'Lavender & purple', slug: 'scene-pot-lavender', photo: 'pot-lavender', swatch: ['#CDBEF2', '#6A3FC0'] },
+      { id: 'white', name: 'White & red', slug: 'scene-pot-white', photo: 'pot-white', swatch: ['#FFFDF7', '#D11F2D'] },
+      { id: 'blue', name: 'Sky blue & navy', slug: 'scene-pot-blue', photo: 'pot-blue', swatch: ['#B5DAF5', '#2147A8'] },
+      { id: 'peach', name: 'Peach & orange', slug: 'scene-pot-peach', photo: 'pot-peach', swatch: ['#FBD6BD', '#E0643A'] },
+    ],
+    alt: 'Handmade pots of two-tone pipe cleaner flowers in a ribbed beige pot with a matching heart and pearl, in yellow and maroon, pink, lavender, white and red, blue and peach',
+    short: 'Two-tone blooms in a hand-ribbed pot with a pearl-set heart, in six colourways.',
     description:
-      'A cheerful little bouquet of sunshine-yellow and deep maroon flowers, every petal looped and shaped by hand. It sits in a ribbed beige pot finished with a braided rim and a maroon heart set with a single pearl.',
+      'A cheerful little bouquet of two-tone flowers, every petal looped and shaped by hand. It sits in a ribbed beige pot finished with a braided rim and a matching heart set with a single pearl. Shown here in six colourways: sunshine yellow & maroon, pink & magenta, lavender & purple, white & red, sky blue & navy, and peach & orange.',
     customize: [
       'Pick your own flower and pot colours',
       'Swap the heart for an initial or tiny motif',
@@ -80,11 +99,19 @@ export const PRODUCTS = [
     id: 'hello-bunny-blossom-pot',
     name: '“Hello” Bunny Blossom Pot',
     category: 'pipe-cleaner-flowers',
-    images: ['bunny-blossom-pot'],
-    alt: 'Royal blue bunny-shaped pipe cleaner blossoms with pink ears above the word hello, in a light blue pot with a pink heart',
-    short: 'Royal-blue bunny blossoms with pink ears and a sweet “hello” on a sky-blue pot.',
+    images: ['bunny-pot-blue', 'bunny-pot-collection', 'bunny-pot-pink', 'bunny-pot-lavender', 'bunny-pot-brown', 'bunny-pot-red', 'bunny-pot-mint'],
+    colours: [
+      { id: 'blue', name: 'Royal blue', slug: 'bunny-pot-blue', photo: 'bunny-pot-blue', swatch: ['#2337D6', '#A9D8F2'] },
+      { id: 'pink', name: 'Pink & cream', slug: 'bunny-pot-pink', photo: 'bunny-pot-pink', swatch: ['#EE93B8', '#F5ECD6'] },
+      { id: 'lavender', name: 'Lavender', slug: 'bunny-pot-lavender', photo: 'bunny-pot-lavender', swatch: ['#9B7FE0', '#D9CCF5'] },
+      { id: 'brown', name: 'Cocoa brown', slug: 'bunny-pot-brown', photo: 'bunny-pot-brown', swatch: ['#9A6B4A', '#F3EBDD'] },
+      { id: 'red', name: 'Red', slug: 'bunny-pot-red', photo: 'bunny-pot-red', swatch: ['#D42030', '#F3EBDD'] },
+      { id: 'mint', name: 'Mint green', slug: 'bunny-pot-mint', photo: 'bunny-pot-mint', swatch: ['#3FAE8A', '#BFEBDD'] },
+    ],
+    alt: 'Bunny-shaped pipe cleaner blossoms with soft ears above the word hello, in a ribbed pot with a heart, shown in royal blue on a sky-blue pot',
+    short: 'Bunny blossoms with soft ears and a sweet “hello”, in six cheerful colourways.',
     description:
-      'Playful royal-blue blossoms shaped like little bunnies, with soft pink ears and tiny bead eyes, rise above a hand-lettered pink “hello”. The sky-blue ribbed pot has a scalloped rim and a pink heart on the front.',
+      'Playful blossoms shaped like little bunnies, with soft inner ears and tiny bead eyes, rise above a hand-lettered “hello”. The ribbed pot has a scalloped rim and a little heart on the front. Shown in royal blue on a sky-blue pot, pink with cream ears on a blush pot, lavender on a lilac pot, cocoa brown on a cream pot, red on a cream pot, and mint green on a mint pot.',
     customize: [
       'Replace “hello” with a name or short word',
       'Choose blossom and pot colours',
@@ -111,16 +138,33 @@ export const PRODUCTS = [
     layout: 'wide',
   },
   {
-    id: 'sunshine-lily-stem',
-    name: 'Sunshine Lily Stem',
+    id: 'best-wishes-lily-stem',
+    name: 'Best Wishes Lily Stem',
     category: 'pipe-cleaner-flowers',
-    images: ['yellow-lily-stem'],
-    alt: 'Single yellow pipe cleaner lily with stamens and green leaves tied with a pink satin bow on a Best Wishes card',
-    short: 'A single buttery-yellow lily tied with a pink satin bow on a “Best Wishes” card.',
+    images: [
+      'lily-stem-red',
+      'lily-collection',
+      'lily-stem-blue',
+      'lily-stem-pink',
+      'lily-stem-white',
+      'lily-stem-yellow',
+      'lily-stem-orange',
+      'lily-collection-stems',
+    ],
+    colours: [
+      { id: 'red', name: 'Red', slug: 'lily-stem-red', photo: 'lily-stem-red', swatch: ['#F0505A', '#B0101E'] },
+      { id: 'blue', name: 'Royal blue', slug: 'lily-stem-blue', photo: 'lily-stem-blue', swatch: ['#6E7BFF', '#2D36B8'] },
+      { id: 'pink', name: 'Pink', slug: 'lily-stem-pink', photo: 'lily-stem-pink', swatch: ['#F9B3CF', '#E07AA4'] },
+      { id: 'white', name: 'White', slug: 'lily-stem-white', photo: 'lily-stem-white', swatch: ['#FFFFFF', '#E6DFD1'] },
+      { id: 'yellow', name: 'Sunshine yellow', slug: 'lily-stem-yellow', photo: 'lily-stem-yellow', swatch: ['#FFD95A', '#E8A90E'] },
+      { id: 'orange', name: 'Orange', slug: 'lily-stem-orange', photo: 'lily-stem-orange', swatch: ['#FFAD7A', '#E5672E'] },
+    ],
+    alt: 'Handmade pipe cleaner lily with golden stamens and green leaves, tied with a pink satin bow on a lilac Best Wishes card, in red, royal blue, pink, white, yellow and orange',
+    short: 'A velvety lily tied with a pink satin bow on a “Best Wishes” card, in six colours.',
     description:
-      'One soft yellow lily with ribbed velvety petals, delicate stamens and long green leaves, tied with a pink satin ribbon and presented on a “Best Wishes” gift card. A bloom that stays bright forever.',
+      'A single lily with ribbed, velvety petals, delicate golden stamens and long green leaves, tied with a pink satin ribbon and presented on a lilac “Best Wishes” card. Shown here in six colours: royal blue, red, pink, white, sunshine yellow and orange. A bloom that stays bright forever.',
     customize: ['Choose the lily colour', 'Ribbon colour of your choice', 'Make a bunch of mixed stems'],
-    occasions: ['Congratulations', 'Teacher’s gift', 'Best wishes'],
+    occasions: ['Best wishes', 'Congratulations', 'Teacher’s gift'],
     layout: 'tall',
   },
   {
@@ -141,27 +185,32 @@ export const PRODUCTS = [
     layout: 'wide',
   },
   {
-    id: 'royal-blue-lily-stem',
-    name: 'Royal Blue Lily Stem',
-    category: 'pipe-cleaner-flowers',
-    images: ['blue-lily-stem'],
-    alt: 'Single royal blue pipe cleaner lily with yellow stamens and green leaves tied with a pink bow on a Best Wishes card',
-    short: 'A striking royal-blue lily with golden stamens, tied with a soft pink bow.',
-    description:
-      'A bold royal-blue lily with golden stamens and sweeping green leaves, finished with a pink satin bow on a “Best Wishes” card. Simple, elegant and made to last.',
-    customize: ['Choose the lily colour', 'Ribbon colour of your choice', 'Add a handwritten tag'],
-    occasions: ['Best wishes', 'Farewell', 'Just because'],
-    layout: 'regular',
-  },
-  {
     id: 'butterfly-keychain',
     name: 'Butterfly Keychain',
     category: 'handmade-crafts',
-    images: ['scene-butterfly', 'butterfly-keychain', 'scene-keychain-gift'],
-    alt: 'Pink and royal blue pipe cleaner butterfly keychain with a pearl at its centre',
-    short: 'A fluffy pink and royal-blue butterfly with a pearl heart, on a keyring.',
+    images: [
+      'scene-butterfly-pink',
+      'butterfly-collection',
+      'butterfly-pink',
+      'butterfly-lavender',
+      'butterfly-sky',
+      'butterfly-yellow',
+      'butterfly-mint',
+      'butterfly-red',
+      'scene-keychain-gift',
+    ],
+    colours: [
+      { id: 'pink', name: 'Pink & royal blue', slug: 'scene-butterfly-pink', photo: 'butterfly-pink', swatch: ['#F07BB6', '#2730A6'] },
+      { id: 'lavender', name: 'Lavender & purple', slug: 'scene-butterfly-lavender', photo: 'butterfly-lavender', swatch: ['#C9B3F2', '#6B35B8'] },
+      { id: 'sky', name: 'Sky blue & navy', slug: 'scene-butterfly-sky', photo: 'butterfly-sky', swatch: ['#A9D4F5', '#1F3F9E'] },
+      { id: 'yellow', name: 'Yellow & orange', slug: 'scene-butterfly-yellow', photo: 'butterfly-yellow', swatch: ['#F6D33C', '#EE7A22'] },
+      { id: 'mint', name: 'Mint & green', slug: 'scene-butterfly-mint', photo: 'butterfly-mint', swatch: ['#9FE3C9', '#127A4A'] },
+      { id: 'red', name: 'Cream & red', slug: 'scene-butterfly-red', photo: 'butterfly-red', swatch: ['#F5EEDF', '#CC1C2A'] },
+    ],
+    alt: 'Two-tone pipe cleaner butterfly keychains with a pearl at the centre, in pink and royal blue, lavender and purple, sky blue and navy, yellow and orange, mint and green, cream and red',
+    short: 'A fluffy two-tone butterfly with a pearl heart, on a keyring, in six colourways.',
     description:
-      'A soft, fluffy butterfly shaped from pink and royal-blue pipe cleaner, with curled antennae and a pearl at its centre, on a sturdy keyring. A sweet little everyday companion.',
+      'A soft, fluffy butterfly shaped from two shades of pipe cleaner, with curled antennae and a pearl at its centre, on a sturdy keyring. Shown here in six colourways: pink & royal blue, lavender & purple, sky blue & navy, yellow & orange, mint & green, and cream & red. A sweet little everyday companion.',
     customize: ['Pick your two wing colours', 'Order in sets for return gifts', 'Add a bead initial'],
     occasions: ['Return gifts', 'Friendship', 'Kids'],
     layout: 'regular',
@@ -179,6 +228,14 @@ export const PRODUCTS = [
       'owl-keychain-yellow',
       'owl-keychain-brown',
     ],
+    colours: [
+      { id: 'sky', name: 'Sky blue & pink', slug: 'owl-keychain-sky', photo: 'owl-keychain-sky', swatch: ['#9BD8F5', '#F7A8CB'] },
+      { id: 'lavender', name: 'Lavender', slug: 'owl-keychain-lavender', photo: 'owl-keychain-lavender', swatch: ['#C6B1F0', '#8F70D6'] },
+      { id: 'mint', name: 'Mint & peach', slug: 'owl-keychain-mint', photo: 'owl-keychain-mint', swatch: ['#9FE0C8', '#FBC3A0'] },
+      { id: 'pink', name: 'Pink', slug: 'owl-keychain-pink', photo: 'owl-keychain-pink', swatch: ['#F7A8CB', '#D9649B'] },
+      { id: 'yellow', name: 'Sunshine yellow', slug: 'owl-keychain-yellow', photo: 'owl-keychain-yellow', swatch: ['#FBE07A', '#E0B42A'] },
+      { id: 'brown', name: 'Cocoa brown', slug: 'owl-keychain-brown', photo: 'owl-keychain-brown', swatch: ['#C9997A', '#8A5A3C'] },
+    ],
     alt: 'Six handmade pipe cleaner owl keychains in sky blue and pink, lavender, mint and peach, pink, yellow and brown',
     short: 'A palm-sized fluffy owl with big bead eyes and tiny feet, in six sweet colourways.',
     description:
@@ -191,14 +248,14 @@ export const PRODUCTS = [
 
 /** Photos used in the gallery and story collage (real products; scene-* are styled sets). */
 export const GALLERY = [
-  { slug: 'scene-golden-pot', product: 'golden-heart-flower-pot' },
+  { slug: 'scene-pot-pink', product: 'heart-flower-pot' },
   { slug: 'name-photo-stand', product: 'personalised-name-photo-stand' },
   { slug: 'owl-keychain-collection', product: 'little-owl-keychain' },
-  { slug: 'blue-lily-stem', product: 'royal-blue-lily-stem' },
-  { slug: 'bunny-blossom-pot', product: 'hello-bunny-blossom-pot' },
+  { slug: 'lily-stem-blue', product: 'best-wishes-lily-stem' },
+  { slug: 'bunny-pot-pink', product: 'hello-bunny-blossom-pot' },
   { slug: 'family-photo-frame', product: 'family-triple-photo-frame' },
   { slug: 'scene-keychain-gift', product: 'butterfly-keychain' },
-  { slug: 'yellow-lily-stem', product: 'sunshine-lily-stem' },
+  { slug: 'lily-stem-red', product: 'best-wishes-lily-stem' },
 ];
 
 export const OCCASIONS = [

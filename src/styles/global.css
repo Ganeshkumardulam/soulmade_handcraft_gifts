@@ -778,13 +778,14 @@ em.accent,
   z-index: 2;
 }
 .hero-card-back {
-  width: 35%;
-  height: 54%;
-  left: 0;
-  top: 24%;
+  /* in front of the arch (like the polaroid on the right) so the whole lily shows */
+  width: 30%;
+  aspect-ratio: 0.62;
+  left: -1%;
+  top: 28%;
   border-radius: 22px;
   border: 6px solid #fff;
-  z-index: 1;
+  z-index: 3;
 }
 .hero-polaroid {
   width: 33%;
@@ -2771,6 +2772,10 @@ em.accent,
   flex: none;
   scroll-snap-align: start;
 }
+/* a long thumbnail strip must scroll, not widen the photo column (phones) */
+.modal-gallery {
+  min-width: 0;
+}
 
 /* ── hero: owl keychain swing tag ─────────────────────────────────── */
 .hero-owl-wrap {
@@ -2876,4 +2881,244 @@ em.accent,
   outline: 2.5px dotted var(--c1);
   outline-offset: -1px;
   box-shadow: 0 3px 6px rgba(73, 55, 47, 0.18);
+}
+
+/* ── Hero lily card: the stem changes colour on every tap ─────────────── */
+.hero-lily-media {
+  position: relative;
+  perspective: 800px;
+  background: #f4f1ee;
+}
+.hero-lily-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  backface-visibility: hidden;
+  user-select: none;
+}
+
+/* ── Hero pot & butterfly cards: colourways cross-fade in place ───────── */
+.hero-swap {
+  position: relative;
+}
+.hero-polaroid .hero-swap {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.hero-swap-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── Hero bunny pot: a little tilted card at the top-left ─────────────── */
+.hero-card.hero-bunny {
+  left: 2%;
+  top: 2%;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  border: 5px solid #fff;
+  background: #f1eff2;
+  z-index: 4;
+  animation-duration: 5.2s;
+  animation-delay: -2.2s;
+}
+.hero-bunny::after {
+  animation-delay: 1.5s;
+}
+.hero-bunny-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 700px;
+  transform-origin: 50% 100%;
+}
+.hero-bunny-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  backface-visibility: hidden;
+  user-select: none;
+}
+@media (max-width: 820px) {
+  .hero-card.hero-bunny {
+    left: 1%;
+    top: 1%;
+    width: 23%;
+    border-width: 4px;
+    border-radius: 14px;
+  }
+}
+
+/* ── Product cards: swipeable colourway carousel ──────────────────────── */
+.pc-media {
+  cursor: default;
+}
+.pc-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: calc(var(--radius) - 6px);
+  -webkit-overflow-scrolling: touch;
+}
+.pc-track::-webkit-scrollbar {
+  display: none;
+}
+.pc-slide {
+  all: unset;
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  cursor: pointer;
+  overflow: hidden;
+}
+.pc-slide:focus-visible {
+  outline: 2px solid var(--rose-deep);
+  outline-offset: -4px;
+}
+.pc-media .product-view {
+  pointer-events: none;
+}
+.pc-count {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(250, 247, 240, 0.88);
+  backdrop-filter: blur(6px);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--brown-soft);
+  pointer-events: none;
+}
+.pc-arrow {
+  all: unset;
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 50%;
+  background: rgba(250, 247, 240, 0.92);
+  box-shadow: var(--shadow-soft);
+  color: var(--brown);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease), translate 0.4s var(--ease), background 0.3s;
+}
+.pc-prev {
+  left: 12px;
+  translate: -8px 0;
+}
+.pc-prev svg {
+  rotate: 180deg;
+}
+.pc-next {
+  right: 12px;
+  translate: 8px 0;
+}
+.pc:hover .pc-arrow,
+.pc-arrow:focus-visible {
+  opacity: 1;
+  translate: 0 0;
+}
+.pc-arrow:hover {
+  background: #fff;
+}
+.pc-arrow:focus-visible {
+  outline: 2px solid var(--rose-deep);
+}
+.pc-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 6px 0;
+}
+.pc-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -6px;
+}
+.pc-dot {
+  all: unset;
+  position: relative;
+  /* 36px touch target around a 22px swatch */
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pc-dot::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%);
+  box-shadow: inset 0 0 0 1px rgba(73, 55, 47, 0.14), 0 2px 5px -2px rgba(73, 55, 47, 0.35);
+  transition: inset 0.35s var(--ease);
+}
+.pc-dot::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rose-deep);
+  opacity: 0;
+  scale: 0.7;
+  transition: opacity 0.35s var(--ease), scale 0.35s var(--ease);
+}
+.pc-dot:hover::before {
+  inset: 6px;
+}
+.pc-dot.is-active::after {
+  opacity: 1;
+  scale: 1;
+}
+.pc-dot:focus-visible::after {
+  opacity: 1;
+  scale: 1;
+  border-color: var(--brown);
+}
+.pc-name {
+  flex: none;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--rose-deep);
+  white-space: nowrap;
+}
+.pc + .tilt-sheen,
+.pc ~ .tilt-sheen {
+  border-radius: var(--radius);
+}
+.product-card:has(.pc) .product-info {
+  padding-top: 16px;
+}
+@media (max-width: 400px) {
+  .pc-swatches {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 4px;
+  }
 }

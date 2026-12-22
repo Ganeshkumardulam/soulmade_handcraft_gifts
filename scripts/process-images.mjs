@@ -30,12 +30,16 @@ const SIZES = [
 ];
 
 /** Photos not used on the site (e.g. a retouch that didn't come out cleanly). */
-const SKIP = new Set(['golden-heart-pot-hand']);
+const SKIP = new Set([]);
 const RETOUCHED = path.join(ROOT, 'assets-source', 'retouched');
 /** Supplied already finished on a studio backdrop: resize only, no extra grading. */
-const FINISHED = /^owl-keychain-/;
+const FINISHED = /^(owl-keychain|lily-stem|lily-collection|butterfly|pot|bunny-pot)-/;
 /** Owl colourways also get a tight crop for the small swing-tag card in the hero. */
 const OWL_TAG = /^owl-keychain-(?!collection)(.+)$/;
+/** Lily colourways get a crop of the Best Wishes card for the hero's lily card. */
+const LILY_TAG = /^lily-stem-(.+)$/;
+/** Bunny pot colourways get a square crop for the hero's little bunny card. */
+const BUNNY_TAG = /^bunny-pot-(?!collection)(.+)$/;
 
 async function processProducts() {
   const srcDir = path.join(SRC, 'products');
@@ -78,6 +82,25 @@ async function processProducts() {
         .resize({ width: 420 })
         .webp({ quality: 86, effort: 5 })
         .toFile(path.join(outDir, `owl-tag-${tag[1]}.webp`));
+    }
+    const lily = name.match(LILY_TAG);
+    if (lily) {
+      // the card and flower, framed for a portrait hero card (source photos are 2000×2000)
+      const k = meta.width / 2000;
+      await sharp(input)
+        .extract({ left: Math.round(400 * k), top: Math.round(100 * k), width: Math.round(1130 * k), height: Math.round(1860 * k) })
+        .resize({ width: 560 })
+        .webp({ quality: 86, effort: 5 })
+        .toFile(path.join(outDir, `lily-tag-${lily[1]}.webp`));
+    }
+    const bunny = name.match(BUNNY_TAG);
+    if (bunny) {
+      const k = meta.width / 2000;
+      await sharp(input)
+        .extract({ left: Math.round(130 * k), top: Math.round(110 * k), width: Math.round(1740 * k), height: Math.round(1740 * k) })
+        .resize({ width: 440 })
+        .webp({ quality: 86, effort: 5 })
+        .toFile(path.join(outDir, `bunny-tag-${bunny[1]}.webp`));
     }
     console.log(`✓ ${name} (${meta.width}×${meta.height})${input === retouched ? ' [retouched]' : ''}`);
   }
