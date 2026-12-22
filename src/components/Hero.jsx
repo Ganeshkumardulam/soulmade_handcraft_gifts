@@ -29,7 +29,6 @@ export default function Hero() {
   const l1 = layer(-14);
   const l2 = layer(22);
   const l3 = layer(34);
-  const l4 = layer(-26);
 
   // scroll parallax
   const { scrollY } = useScroll();
@@ -221,26 +220,6 @@ export default function Hero() {
             <figcaption>made by hand ♡</figcaption>
             <button className="hero-card-hit" onClick={() => play('butterflies')} aria-label="Tap the butterfly to set butterflies free" />
           </motion.figure>
-
-          <motion.div
-            className="hero-medallion"
-            style={l4}
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.1, ease, delay: 0.9 }}
-          >
-            <svg className="medallion-ring" viewBox="0 0 200 200" aria-hidden="true">
-              <defs>
-                <path id="ringPath" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" />
-              </defs>
-              <text>
-                <textPath href="#ringPath" startOffset="0">
-                  handmade with love ✿ created to be cherished ✿ soulmade ✿
-                </textPath>
-              </text>
-            </svg>
-            <img src={SITE.logo.full} alt={`${SITE.name} logo`} width="150" height="150" />
-          </motion.div>
 
           <AnimatePresence>
             {!tapped && (
