@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# Original photos that show customers' faces: kept locally only (privacy).
+# The committed retouched versions in assets-source/retouched/ replace them.
+assets-source/originals/product-photos-original.zip
+assets-source/originals/products/name-photo-stand.jpeg
+assets-source/originals/products/family-photo-frame.jpeg
